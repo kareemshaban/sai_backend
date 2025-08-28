@@ -2,14 +2,14 @@
 <script src="https://sdk.amazonaws.com/js/aws-sdk-2.148.0.min.js"></script>
 <style>
                 .progress_test {
-                  
+
                     width: 28%;
                     height: 15px;
                     box-shadow: 0 0 5px #8e1839;
                     background: white;
                     border-radius: 10px;
                     overflow: hidden;
-                 
+
                     margin-top: 7%;
                 }
 
@@ -100,8 +100,8 @@
                             <input type="file" name="image" class="form-control" accept="image/png, image/gif, image/jpg, image/jpeg" required>
                             <div class="form-text text-muted">{{ trans('dashboard.img_validation') }}</div>
                         </div>
-                        
-                        
+
+
                         <div class="mb-3">
                             <label class="form-label">{{ trans('dashboard.video') }}</label>
                             <input type="file" id="video" name="video" class="form-control">
@@ -224,22 +224,22 @@
                 return this.optional(element) || (element.files[0].size <= param * 1000000)
         });
     });
-    
+
     $(document).ready(function() {
-        
+
         $('#categories_select_list').on('change',function(){
-            
+
             var category_id = $(this).val();
-            
+
             if(category_id == '4')
             {
                 $('#video').prop('required',true);
             }
             else{
-                
+
                  $('#video').prop('required',false);
             }
-        
+
         });
     });
 
@@ -248,17 +248,19 @@
 
 <script>
         $(document).ready( function() {
-            
+
             $('.submit-btn').on('click',function() {
 
                        $("#tag-form").valid();
-            
+                       require('dotenv').config(); // Load .env file
+
+
                         // Based on Glacier's example: http://docs.aws.amazon.com/AWSJavaScriptSDK/guide/examples.html#Amazon_Glacier__Multi-part_Upload
                         AWS.config.update({
-                            accessKeyId: "AKIAZULF3GWY6XXCIJP6",
-                            secretAccessKey: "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",
-                            "region": "eu-north-1" 
-                        }); 
+                           accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+                            secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+                            region: process.env.AWS_REGION
+                        });
 
                         var s3 = new AWS.S3();
                         var file = $("#video")[0].files[0];
@@ -269,7 +271,7 @@
 
                         var s3 = new AWS.S3();
                         var file = $("#video")[0].files[0];
-                        
+
                         var params = {
                             Bucket: 'arablivebucket/gifts/videos',
                             Key: date_file + '-'+file.name,
@@ -277,10 +279,10 @@
                             Body: file
                         };
 
-                     
- 
+
+
                 s3.upload(params, opts, function (err, data) {
-                                        
+
                     $('#results').html(err ? console.log('error') : console.log('ok') + data.Location);
                         if(err){
                             console.log(err);
@@ -304,11 +306,11 @@
                     }).on('complete',() => {
                         console.log('ok');
                         $('#tag-form').submit();
-                    });      
-            });   
-            
+                    });
+            });
+
         });
-     
+
     </script>
 
 

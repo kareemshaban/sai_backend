@@ -2,14 +2,14 @@
 <script src="https://sdk.amazonaws.com/js/aws-sdk-2.148.0.min.js"></script>
 <style>
                 .progress_test {
-                  
+
                     width: 28%;
                     height: 15px;
                     box-shadow: 0 0 5px #8e1839;
                     background: white;
                     border-radius: 10px;
                     overflow: hidden;
-                 
+
                     margin-top: 7%;
                 }
 
@@ -79,7 +79,7 @@
                         <input type="hidden" id="path_name" name="path_name" value="{{$path_name}}">
                        <input type="hidden" id="category_id" name="category_id" value="{{$category->id}}">
                        <input type="hidden" id="category_name" name="category_name" value="{{$category->name}}">
-  
+
                         <div class="form-group mb-3">
                             <label>{{ trans('dashboard.description_ar') }}</label>
                             <textarea name="description_ar" id="description_ar" class="form-control"   style="width:800px; height:300px" >
@@ -96,10 +96,10 @@
                         </div>
 
                         <div class="mt-3">
-        
+
                                 <div class="mb-3">
 
-                                    <label class="form-label">{{ trans('dashboard.file') }}</label> 
+                                    <label class="form-label">{{ trans('dashboard.file') }}</label>
                                     <input type="file" id="file" value="{{ $privileg_category->file }}" name="file" class="form-control direct_upload" require>
                                     <div class="form-text text-muted"> Accepted format is : svga </div>
 
@@ -115,9 +115,9 @@
                                    </div>
 								   </div>
                                 </div>
-        
+
                             </div>
-        
+
                         </div>
 
 
@@ -213,7 +213,7 @@
                         maxlength: 'max number length is 6',
                     },
                     image:{
-        
+
                         filesize: 'max file size is 2 mega',
                     },
                      video: {
@@ -227,14 +227,14 @@
                 return this.optional(element) || (element.files[0].size <= param * 1000000)
         });
     });
-    
-    
+
+
     $(document).ready(function() {
-        
+
         $('#categories_select_list').on('change',function(){
-            
+
             var category_id = $(this).val();
-     
+
             if(category_id == '4')
             {
                 if($('#video').attr('value') != '')
@@ -243,17 +243,17 @@
                      $('#video').prop('required',false);
                 }
                 else{
-                    
+
                     //no value
                      $('#video').prop('required',true);
                 }
-                
+
             }
             else{
-                
+
                  $('#video').prop('required',false);
             }
-        
+
         });
     });
 
@@ -262,18 +262,22 @@
 
 <script>
         $(document).ready( function() {
-            
+
             $('.submit-btn').on('click',function() {
 
                        $("#tag-form").valid();
-            
+
+                        // Based on Glacier's example: http://docs.aws.amazon.com/AWSJavaScriptSDK/guide/examples.html#Amazon_Glacier__Multi-part_Upload
+
+                        require('dotenv').config(); // Load .env file
+
+
                         // Based on Glacier's example: http://docs.aws.amazon.com/AWSJavaScriptSDK/guide/examples.html#Amazon_Glacier__Multi-part_Upload
                         AWS.config.update({
-                            accessKeyId: "AKIAZULF3GWY6XXCIJP6",
-                            secretAccessKey: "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",
-                            "region": "eu-north-1" 
-                        }); 
-
+                           accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+                            secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+                            region: process.env.AWS_REGION
+                        });
                         var s3 = new AWS.S3();
                         var file = $("#file")[0].files[0];
                         $('#file-name').val($('#category_id').val()+'-'+file.name);
@@ -282,7 +286,7 @@
 
                         var s3 = new AWS.S3();
                         var file = $("#file")[0].files[0];
-                        
+
                         var params = {
                             Bucket: 'arablivebucket/primeum/'+$('#category_name').val(),
                             Key: $('#category_id').val() + '-'+file.name,
@@ -290,10 +294,10 @@
                             Body: file
                         };
 
-                     
- 
+
+
                 s3.upload(params, opts, function (err, data) {
-                                        
+
                     $('#results').html(err ? console.log('error') : console.log('ok') + data.Location);
                         if(err){
                             console.log(err);
@@ -317,11 +321,11 @@
                     }).on('complete',() => {
                         console.log('ok');
                         $('#tag-form').submit();
-                    });      
-            });   
-            
+                    });
+            });
+
         });
-     
+
     </script>
 
 

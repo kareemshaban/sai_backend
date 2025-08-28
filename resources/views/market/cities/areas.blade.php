@@ -1,0 +1,137 @@
+@extends('market.layout.app')
+
+@section('content')
+
+<!-- Page header -->
+<div class="page-header page-header-light shadow">
+    <div class="page-header-content d-lg-flex">
+        <div class="d-flex">
+            <h4 class="page-title mb-0">
+                {{ $page_name }}
+            </h4>
+
+            <a href="#page_header" class="btn btn-light align-self-center collapsed d-lg-none border-transparent rounded-pill p-0 ms-auto" data-bs-toggle="collapse">
+                <i class="ph-caret-down collapsible-indicator ph-sm m-1"></i>
+            </a>
+        </div>
+
+    </div>
+
+    <div class="page-header-content d-lg-flex border-top">
+        <div class="d-flex">
+            <div class="breadcrumb py-2">
+                <a href="#" class="breadcrumb-item"><i class="ph-house"></i></a>
+                <a href="{{ route('market.home',["slug"=>$market->slug]) }}" class="breadcrumb-item">{{ trans('dashboard.home') }}</a>
+                <a href="{{ route('market.cities',["slug"=>$market->slug]) }}" class="breadcrumb-item">{{ $city->name }}</a>
+                <span class="breadcrumb-item active-page">{{ $page_name }}</span>
+            </div>
+
+            <a href="#breadcrumb_elements" class="btn btn-light align-self-center collapsed d-lg-none border-transparent rounded-pill p-0 ms-auto" data-bs-toggle="collapse">
+                <i class="ph-caret-down collapsible-indicator ph-sm m-1"></i>
+            </a>
+        </div>
+
+        <div class="collapse d-lg-block ms-lg-auto" id="breadcrumb_elements">
+
+        </div>
+    </div>
+</div>
+<!-- /page header -->
+
+
+
+
+{{-- success --}}
+
+<div class="alert msg-alert bg-danger text-white alert-styled-right alert-dismissible" style="width:30% !important;display:none" id="error_layout">
+	<span class="font-weight-semibold" id="error"></span>
+</div>
+
+
+<div class="content " >
+        <!-- Basic datatable -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title">{{ $page_name }}</h5>
+                {{-- <button type="button" class="{{ app()->getLocale() == "en" ? "btn-color-right ui-button jui-button-icon-right" : "btn-color-left ui-button jui-button-icon-left" }}" data-fouc=""><span class="ui-button-icon ui-icon icon-plus22"></span><span class="ui-button-icon-space"> </span>{{ trans('dashboard.Add') }}</button> --}}
+
+
+            </div>
+            <div class="table-responsive">
+                <table id="areas-table" class="table datatable-basic">
+                    <input type="hidden" id="city_id" name="city_id" value="{{ $city->id }}"/>
+                    <input type="hidden" name="slug" id="slug" value="{{ $market->slug }}" />
+                    <thead>
+                        <tr>
+                            <th>{{ trans('dashboard.id') }}</th>
+                            <th>{{ trans('dashboard.name') }}</th>
+                            <th>{{ trans('dashboard.price') }}</th>
+                            <th>{{ trans('dashboard.active') }}</th>
+                            <th class="text-center">{{ trans('dashboard.actions') }}</th>
+                        </tr>
+
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- /basic datatable #000119 #0d32ec -->
+</div>
+
+
+@endsection
+
+@push('scripts')
+
+<script>
+    $(function() {
+        var base_url = '<?php echo url('/'); ?>';
+        $('#areas-table').DataTable({
+            processing: true,
+            serverSide: true,
+            bDestroy: true,
+            paging : true,
+            pageLength : 25,
+            orderable: false,
+            dom: '<"datatable-header"fl><"datatable-scroll"t><"datatable-footer"ip>',
+            language: {
+                search: '<span>{{ trans('dashboard.filter') }}:</span> _INPUT_',
+                searchPlaceholder: '{{ trans('dashboard.type_search') }}',
+                lengthMenu: '<span>{{ trans('dashboard.show') }}:</span> _MENU_',
+                paginate: { 'first': 'First', 'last': 'Last', 'next': $('html').attr('dir') == 'rtl' ? '&larr;' : '&rarr;', 'previous': $('html').attr('dir') == 'rtl' ? '&rarr;' : '&larr;' }
+            },
+            ajax: {
+                    type : 'get',
+                    url : base_url+'/market/'+$('#slug').val()+'/areas/'+$('#city_id').val()
+                },
+            deferRender : true,
+            columnDefs: [{
+                "targets": "_all"
+            }],
+            columns: [
+                { data: 'id' },
+                { data: 'name' },
+                { data: 'price', className: 'center-txt' },
+                { data: 'active', className: 'center-txt' },
+                {
+                    data: 'action',
+                    name: 'action',
+                    orderable: true,
+                    searchable: true,
+                    className: 'center-txt',
+                }
+            ]
+        });
+    });
+</script>
+
+
+@endpush
+
+
+
+
+
+

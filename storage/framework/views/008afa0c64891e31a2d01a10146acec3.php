@@ -1,0 +1,1 @@
+<?php /**PATH D:\Sai\sai_backend\sailiveapp\resources\views\verification-pay\payment-gateway.blade.php ENDPATH**/ ?>
